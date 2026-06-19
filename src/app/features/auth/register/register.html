@@ -1,0 +1,20 @@
+<main>
+  <div class="card">
+    <h2 class="title">Welcome </h2>
+    <p class="subtitle">Register Now</p>
+
+    <div class="form-group">
+      <input class="form-input" type="text" [(ngModel)]="username" placeholder="Username"/>
+      <input class="form-input" type="email" [(ngModel)]="email" placeholder="Email"/>
+      <input class="form-input" type="password" [(ngModel)]="password" placeholder="Password"/>
+    </div>
+
+    <button class="btn-primary" (click)="register()">Login</button>
+
+    <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <p class="footer-link">
+      Already have an account? <a routerLink="/login">Login</a>
+    </p>
+  </div>
+</main>

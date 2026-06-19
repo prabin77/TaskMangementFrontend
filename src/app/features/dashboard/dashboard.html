@@ -1,0 +1,152 @@
+<main>
+  <div class="container">
+
+    <!-- Navbar -->
+     <div class="navbar">
+      <span class="navbar-title">Task Manager</span>
+    <div class="navbar-actions">
+        <button class="btn" (click)="showForm = !showForm">Add Task</button>
+          <button class="btn" (click)="showCategoryForm = !showCategoryForm">Add Category</button>
+                <button class="btn btn-danger" (click)="logout()">Logout</button>
+    </div>
+</div>
+ <div *ngIf="isLoading" class="spinner-wrapper">
+      <div class="spinner"></div>
+      <p class="spinner-text">Loading your tasks...</p>
+    </div>
+
+    <!-- Add Task Form  -->
+    <div class="form-card" *ngIf="!isLoading && showForm">
+        <input  class="form-input" type="text" [(ngModel)]="newTask.title" placeholder="Title"/>
+        <textarea  class="form-input" [(ngModel)]="newTask.description" placeholder="Description"></textarea>
+         <select  class="form-input" [(ngModel)]="newTask.category">
+            <option [ngValue]="null">No Category</option>
+            <option  *ngFor="let cat of categories" [ngValue]="cat">{{cat.name}}</option>
+
+        </select>
+        <select  class="form-input" [(ngModel)]="newTask.status">
+            <option value="TODO">Todo</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="DONE">Done</option>
+        </select>
+        <select  class="form-input" [(ngModel)]="newTask.priority">
+            <option value="LOW">Low</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="HIGH">High</option>
+        </select>
+        <input  class="form-input" type="date" [(ngModel)]="newTask.dueDate"/>
+        <button class="btn btn-primary" (click)="createTask()">Save</button>
+        <button class="btn" (click)="showForm=false">Cancel</button>
+
+         <p class="error" *ngIf="taskFormError">{{ taskFormError }}</p>
+    </div>
+
+      <!-- category form-->
+     <div class="form-card" *ngIf="showCategoryForm">
+      <input  class="form-input" type="text" [(ngModel)]="newCategory.name" placeholder=" Category Name"/>
+      <input class="form-input" type="color" [(ngModel)]="newCategory.color"/>
+      <button  class="btn btn-primary" (click)="createCategory()">Save</button>
+      <button class="btn" (click)="showCategoryForm= false">Cancel</button>
+
+     </div>
+    <div class="category-list">
+      <div class="category-pill" *ngFor="let category of categories">
+        <span class="category-dot" [style.color]="category.color"></span>
+        <span>{{category.name}}</span>
+        <button class="category-delete" (click)="deleteCategory(category.id)">X</button>
+      </div>
+    </div>
+
+    <!--  Board -->
+    <div class="board">
+    <div class="column column-todo">
+        <div class="column column-title">
+            Todo<span class="column column-count">{{todoTasks.length}}</span>
+           </div>
+            <div class="task-card" *ngFor="let task of todoTasks">
+                <p class="task-title">{{task.title}}</p>
+                <p class="task-desc">{{task.description}}</p>
+                <p class="task-category">{{task.category?.name}}</p>
+                    <div class="task-meta">
+            <span class="priority priority-high" *ngIf="task.priority === 'HIGH'">HIGH</span>
+            <span class="priority priority-medium" *ngIf="task.priority === 'MEDIUM'">MEDIUM</span>
+            <span class="priority priority-low" *ngIf="task.priority === 'LOW'">LOW</span>
+            <span class="task-date">{{ task.dueDate }}</span>
+          </div>
+          <div class="task-actions">
+                 <button class="task-btn" (click)="editTask(task)">Edit</button>
+                <button  class="task-btn task-btn-danger" (click)="deleteTask(task.id)">Delete</button>
+            </div>
+</div>
+</div>
+       <div class="column column-progress">
+        <div class="column column-title">
+            In Progress<span class="column column-count">{{inProgressTasks.length}}</span>
+           </div>
+            <div class="task-card" *ngFor="let task of inProgressTasks">
+                <p class="task-title">{{task.title}}</p>
+                <p class="task-desc">{{task.description}}</p>
+                <p class="task-category">{{task.category?.name}}</p>
+                    <div class="task-meta">
+            <span class="priority priority-high" *ngIf="task.priority === 'HIGH'">HIGH</span>
+            <span class="priority priority-medium" *ngIf="task.priority === 'MEDIUM'">MEDIUM</span>
+            <span class="priority priority-low" *ngIf="task.priority === 'LOW'">LOW</span>
+            <span class="task-date">{{ task.dueDate }}</span>
+          </div>
+          <div class="task-actions">
+                 <button class="task-btn" (click)="editTask(task)">Edit</button>
+                <button  class="task-btn task-btn-danger" (click)="deleteTask(task.id)">Delete</button>
+            </div>
+</div>
+</div>
+       <div class="column column-done">
+        <div class="column column-title">
+            Done<span class="column column-count">{{doneTasks.length}}</span>
+           </div>
+            <div class="task-card" *ngFor="let task of doneTasks">
+                <p class="task-title">{{task.title}}</p>
+                <p class="task-desc">{{task.description}}</p>
+                <p class="task-category">{{task.category?.name}}</p>
+                    <div class="task-meta">
+            <span class="priority priority-high" *ngIf="task.priority === 'HIGH'">HIGH</span>
+            <span class="priority priority-medium" *ngIf="task.priority === 'MEDIUM'">MEDIUM</span>
+            <span class="priority priority-low" *ngIf="task.priority === 'LOW'">LOW</span>
+            <span class="task-date">{{ task.dueDate }}</span>
+          </div>
+          <div class="task-actions">
+                 <button class="task-btn" (click)="editTask(task)">Edit</button>
+                <button  class="task-btn task-btn-danger" (click)="deleteTask(task.id)">Delete</button>
+            </div>
+</div>
+</div>
+    </div>
+
+
+    </div>
+    <div class="modal-overlay" *ngIf ="showEditForm && selectedTask">
+    <div class="modal-card">
+      <h3 class="modal-title">Edit Task</h3>
+      <div class="modal-body">
+         <input class="form-input" type="text" [(ngModel)]="selectedTask.title" placeholder="Title"/>
+        <textarea class="form-input" [(ngModel)]="selectedTask.description" placeholder="Description"></textarea>
+        <select class="form-input" [(ngModel)]="selectedTask.status">
+            <option value="TODO">Todo</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="DONE">Done</option>
+        </select>
+        <select class="form-input" [(ngModel)]="selectedTask.priority">
+            <option value="LOW">Low</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="HIGH">High</option>
+        </select>
+        <input class="form-input" type="date" [(ngModel)]="selectedTask.dueDate"/>
+      <div class="modal-actions">
+        <button class="btn" (click)="updateTask()">Save</button>
+        <button class="btn btn-primary" (click)="showEditForm=false">Cancel</button>
+    </div>
+    </div>
+    </div>
+    </div>
+
+
+</main>
